@@ -32,6 +32,16 @@ body { overflow: hidden; }
 .forum-status[role="alert"] { color: #912e25; }
 .forum-list-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .forum-legacy { margin-bottom: 1rem; }
+.forum-video-section { padding-top: 10px; }
+.forum-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.forum-video-card { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+.forum-video-card video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #173c30; }
+.forum-video-copy { padding: 18px 20px 22px; }
+.forum-video-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.forum-video-card h3 { margin: 14px 0 12px; }
+.forum-video-discuss { padding: 0; border: 0; background: none; color: var(--orange); font-weight: 800; }
+.forum-video-discuss:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 680px) { .forum-video-grid { grid-template-columns: 1fr; } }
 @media print {
   html, body, #app { height: auto; overflow: visible; }
 }

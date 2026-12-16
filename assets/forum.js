@@ -4,6 +4,17 @@ const forumPrompts=[
  {sport:'stacking',title:'競技疊杯 3-3-3 有甚麼入門貼士？',body:'剛開始練 3-3-3，怎樣可以先把動作做得穩定？'},
  {sport:'kendama',title:'劍玉大杯接球如何練習？',body:'練大杯接球時，你會先注意球的高度，還是雙膝的節奏？'}
 ];
+const forumVideoClips=[
+  {sport:'stacking',title:'競技疊杯：完整練習',file:'stacking-long.mp4',duration:'0:40',prompt:'看完這段競技疊杯練習，你覺得哪個動作最值得先練？'},
+  {sport:'stacking',title:'競技疊杯：疊杯示範一',file:'stacking-1.mp4',duration:'0:17',prompt:'這段競技疊杯示範中，你最想練習哪個步驟？'},
+  {sport:'stacking',title:'競技疊杯：疊杯示範二',file:'stacking-2.mp4',duration:'0:13',prompt:'看完這段競技疊杯示範，你會怎樣練習雙手的節奏？'},
+  {sport:'stacking',title:'競技疊杯：疊杯示範三',file:'stacking-3.mp4',duration:'0:09',prompt:'這段短片展示了疊杯動作，你會給初學者甚麼貼士？'},
+  {sport:'kendama',title:'劍玉：接球練習',file:'kendama-practice.mp4',duration:'0:42',prompt:'看完劍玉練習，你覺得控制球的高度有甚麼技巧？'}
+];
+function forumVideoPath(file){return location.hostname.endsWith('.streamlit.app')
+  ? `https://raw.githubusercontent.com/Stevenhkg-123/beyond-the-game/main/assets/videos/${file}`
+  : `videos/${file}`}
+function forumVideoSection(){return `<section class="section-tight forum-video-section"><div class="shell"><div class="section-heading"><div><span class="eyebrow">運動示範</span><h2>運動練習影片</h2><p>觀看競技疊杯和劍玉練習，然後到討論區分享你的心得。</p></div></div><div class="forum-video-grid">${forumVideoClips.map((clip,i)=>`<article class="forum-video-card"><video controls playsinline preload="metadata" aria-label="${esc(clip.title)}"><source src="${forumVideoPath(clip.file)}" type="video/mp4">你的瀏覽器不支援影片播放。</video><div class="forum-video-copy"><div class="forum-video-meta"><span class="tag">${forumCategory(clip.sport)}</span><span class="small">${clip.duration}</span></div><h3>${esc(clip.title)}</h3><button class="forum-video-discuss" data-video-prompt="${i}">討論這段影片 →</button></div></article>`).join('')}</div></div></section>`}
 let forumFilter={q:'',sport:'all',sort:'new'},activeThread=null;
 let forumPosts=[];
 function forumDate(timestamp){try{return new Intl.DateTimeFormat('zh-HK',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(timestamp))}catch(_){return '剛剛'}}
@@ -24,7 +35,7 @@ function forumReplies(post){
 function forumThread(post){
   return `<section class="page-hero"><div class="shell"><button class="forum-back" data-forum-back>返回討論區</button><span class="eyebrow">${forumCategory(post.sport)}${post.starter?' · 網站團隊討論引子':''}</span><h1 class="forum-thread-heading">${esc(post.title)}</h1><p>由 ${esc(post.author)} 發表${post.starter?'':' · '+forumDate(post.created)}</p></div></section><section class="section-tight"><div class="shell forum-layout"><div><article class="panel forum-thread-body"><p>${forumText(post.body)}</p><div class="forum-thread-actions"><span id="forumLike">${likeButton(post)}</span><button class="btn btn-outline" data-forum-refresh>更新討論</button></div></article><div class="forum-replies" id="forumReplies">${forumReplies(post)}</div></div><aside class="panel forum-side"><span class="eyebrow">加入討論</span><h3>寫一則回覆</h3>${forumStatus()}<form id="forumReplyForm"><label class="field">暱稱<input name="author" maxlength="30" required placeholder="例如：運動新手"></label><label class="field form-gap">你的回覆<textarea name="body" minlength="5" maxlength="800" required placeholder="分享你的經驗、問題或建議"></textarea></label><button class="btn btn-dark form-gap" type="submit">公開回覆</button></form><p class="small forum-disclaimer">任何可瀏覽此網站的人都看得到回覆。請使用暱稱，避免留下私人資料。</p></aside></div></section>`;
 }
-function forum(){const current=forumPosts.find(p=>p.id===activeThread);if(current)return forumThread(current);activeThread=null;return `<section class="forum-banner"><div class="shell forum-banner-inner"><div><span class="eyebrow">Beyond the Game · 同學交流</span><h1>討論區。</h1><p>問規則、分享練習心得，或為學校運動日出點子。</p><div class="notice forum-disclosure">帖子及回覆公開予任何可瀏覽此網站的人，毋須登入。請使用暱稱，避免留下私人資料。</div></div><div class="forum-banner-art" aria-hidden="true">${icon('people')}${icon('ball')}${icon('spark')}</div></div></section><section class="section-tight"><div class="shell"><div class="forum-starters"><span class="eyebrow">不知道如何開始？</span><h2>試試這些話題</h2><div class="forum-prompt-grid">${forumPrompts.map((p,i)=>`<button class="forum-prompt" data-prompt="${i}"><span class="tag">${forumCategory(p.sport)}</span><strong>${p.title}</strong><span>用這個話題發帖</span></button>`).join('')}</div></div><div class="forum-layout"><div><div class="section-heading forum-list-heading"><h2>最新話題</h2><div class="forum-list-actions"><button class="btn btn-outline" data-forum-refresh>更新討論</button><button class="btn btn-dark" data-forum-compose>發表討論</button></div></div>${forumStatus()}${saved('btg-forum-v1')&&!["[]","null"].includes(saved('btg-forum-v1'))?'<p class="small forum-legacy">舊版的私人討論仍留在此瀏覽器。 <button class="forum-back" data-forum-export>下載舊有討論備份</button></p>':''}<div class="forum-controls"><label class="field">搜尋討論<input id="forumSearch" type="search" placeholder="搜尋標題、內容或運動" value="${esc(forumFilter.q)}"></label><label class="field">運動<select id="forumSportFilter">${forumOptions(forumFilter.sport)}</select></label><label class="field">排序<select id="forumSort"><option value="new" ${forumFilter.sort==='new'?'selected':''}>最新發表</option><option value="popular" ${forumFilter.sort==='popular'?'selected':''}>最多互動</option></select></label></div><div id="forumResults" aria-live="polite">${forumResults()}</div></div><aside class="panel forum-side" id="forumCompose"><span class="eyebrow">分享你的想法</span><h3>發表新討論</h3><form id="forumPostForm"><label class="field">暱稱<input name="author" maxlength="30" required placeholder="例如：運動新手"></label><label class="field form-gap">運動類別<select name="sport" required>${forumOptions('tchoukball',false)}</select></label><label class="field form-gap">標題<input name="title" minlength="5" maxlength="90" required placeholder="你想討論甚麼？"></label><label class="field form-gap">內容<textarea name="body" minlength="10" maxlength="1200" required placeholder="寫下你的問題、心得或活動構思"></textarea></label><button class="btn btn-primary form-gap" type="submit">發表討論</button></form><p class="small forum-disclaimer">帖子公開顯示。請尊重他人，避免留下私人資料。</p></aside></div></div></section>`}
+function forum(){const current=forumPosts.find(p=>p.id===activeThread);if(current)return forumThread(current);activeThread=null;return `<section class="forum-banner"><div class="shell forum-banner-inner"><div><span class="eyebrow">Beyond the Game · 同學交流</span><h1>討論區。</h1><p>問規則、分享練習心得，或為學校運動日出點子。</p><div class="notice forum-disclosure">帖子及回覆公開予任何可瀏覽此網站的人，毋須登入。請使用暱稱，避免留下私人資料。</div></div><div class="forum-banner-art" aria-hidden="true">${icon('people')}${icon('ball')}${icon('spark')}</div></div></section>${forumVideoSection()}<section class="section-tight"><div class="shell"><div class="forum-starters"><span class="eyebrow">不知道如何開始？</span><h2>試試這些話題</h2><div class="forum-prompt-grid">${forumPrompts.map((p,i)=>`<button class="forum-prompt" data-prompt="${i}"><span class="tag">${forumCategory(p.sport)}</span><strong>${p.title}</strong><span>用這個話題發帖</span></button>`).join('')}</div></div><div class="forum-layout"><div><div class="section-heading forum-list-heading"><h2>最新話題</h2><div class="forum-list-actions"><button class="btn btn-outline" data-forum-refresh>更新討論</button><button class="btn btn-dark" data-forum-compose>發表討論</button></div></div>${forumStatus()}${saved('btg-forum-v1')&&!["[]","null"].includes(saved('btg-forum-v1'))?'<p class="small forum-legacy">舊版的私人討論仍留在此瀏覽器。 <button class="forum-back" data-forum-export>下載舊有討論備份</button></p>':''}<div class="forum-controls"><label class="field">搜尋討論<input id="forumSearch" type="search" placeholder="搜尋標題、內容或運動" value="${esc(forumFilter.q)}"></label><label class="field">運動<select id="forumSportFilter">${forumOptions(forumFilter.sport)}</select></label><label class="field">排序<select id="forumSort"><option value="new" ${forumFilter.sort==='new'?'selected':''}>最新發表</option><option value="popular" ${forumFilter.sort==='popular'?'selected':''}>最多互動</option></select></label></div><div id="forumResults" aria-live="polite">${forumResults()}</div></div><aside class="panel forum-side" id="forumCompose"><span class="eyebrow">分享你的想法</span><h3>發表新討論</h3><form id="forumPostForm"><label class="field">暱稱<input name="author" maxlength="30" required placeholder="例如：運動新手"></label><label class="field form-gap">運動類別<select name="sport" required>${forumOptions('tchoukball',false)}</select></label><label class="field form-gap">標題<input name="title" minlength="5" maxlength="90" required placeholder="你想討論甚麼？"></label><label class="field form-gap">內容<textarea name="body" minlength="10" maxlength="1200" required placeholder="寫下你的問題、心得或活動構思"></textarea></label><button class="btn btn-primary form-gap" type="submit">發表討論</button></form><p class="small forum-disclaimer">帖子公開顯示。請尊重他人，避免留下私人資料。</p></aside></div></div></section>`}
 
 function refreshForumResults(){
   if(page!=='forum'||activeThread)return;
@@ -131,7 +142,7 @@ document.addEventListener('change',e=>{
   if(['forumSportFilter','forumSort'].includes(e.target.id))refreshForumResults();
 });
 document.addEventListener('click',e=>{
-  const target=e.target.closest('[data-thread], [data-like], [data-forum-back], [data-forum-compose], [data-prompt], [data-forum-refresh], [data-forum-export]');
+  const target=e.target.closest('[data-thread], [data-like], [data-forum-back], [data-forum-compose], [data-prompt], [data-video-prompt], [data-forum-refresh], [data-forum-export]');
   if(!target)return;
   if(target.hasAttribute('data-forum-refresh')){
     refreshSharedForum();
@@ -152,11 +163,13 @@ document.addEventListener('click',e=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }else{
     const form=$('#forumPostForm');
-    const prompt=forumPrompts[target.dataset.prompt];
+    const prompt=target.hasAttribute('data-video-prompt')
+      ? forumVideoClips[Number(target.dataset.videoPrompt)]
+      : forumPrompts[target.dataset.prompt];
     if(prompt){
       form.elements.sport.value=prompt.sport;
       form.elements.title.value=prompt.title;
-      form.elements.body.value=prompt.body;
+      form.elements.body.value=prompt.body||prompt.prompt;
     }
     $('#forumCompose').scrollIntoView({behavior:'smooth',block:'start'});
     form.elements.author.focus({preventScroll:true});
