@@ -31,6 +31,8 @@ streamlit run app.py
 
 舊版儲在瀏覽器的私人討論不會自動公開。如有舊資料，可在同一瀏覽器以原網站網址開啟討論區，再下載備份。
 
+討論區另有五段運動示範影片：四段競技疊杯、一段劍玉。影片檔案放在 `assets/videos/`，可在討論區直接播放；每段影片旁的「討論這段影片」會帶你到發帖表格，並預填相關話題。下載版 ZIP 內已包含影片；如要更新已上線的網站，亦須把改動後的檔案上傳至相應的 GitHub 儲存庫。
+
 ## 免費公開上線
 
 可使用 [Streamlit Community Cloud](https://share.streamlit.io/) 提供的公開 HTTPS 網址，並用 [Neon 免費方案](https://neon.com/pricing) 儲存討論區資料。
