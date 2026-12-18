@@ -99,3 +99,37 @@ body { overflow: hidden; }
   cursor: pointer;
 }
 .forum-back:hover { background: var(--green2); color: #fff; text-decoration: none; }
+
+/* Keep the two portrait-sensitive sports readable in the catalogue. */
+.sport-card .card-visual[data-sport="footbag"] img {
+  object-position: center top;
+  transform: none;
+}
+.sport-card .card-visual[data-sport="kendama"]::before,
+.sport-hero-kendama::before {
+  display: block;
+  content: '';
+  position: absolute;
+  inset: -16px;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: url('https://raw.githubusercontent.com/Stevenhkg-123/beyond-the-game/main/assets/images/commons_kendama_1.jpg') center / cover;
+  filter: blur(20px) brightness(.78);
+}
+.sport-card .card-visual[data-sport="kendama"] img {
+  position: relative;
+  object-fit: contain;
+  transform: none;
+}
+.sport-hero-kendama { position: relative; }
+.sport-hero-kendama img {
+  position: relative;
+  height: 440px;
+  object-fit: contain;
+}
+.sport-hero-kendama figcaption { position: relative; }
+@media (max-width: 680px) {
+  .sport-hero-kendama img { height: 390px; }
+}
