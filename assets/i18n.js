@@ -65,6 +65,12 @@ const interfacePairs = [
 ];
 interfacePairs.forEach(([zh,en])=>add(zh,en));
 add('快速連結','Quick links');
+add('Beyond the Game · 同學交流','Beyond the Game · Student forum');
+add('所有運動','All sports');
+add('巧固球初學者可以先練甚麼？','What should Tchoukball beginners practise first?');
+add('競技疊杯 3-3-3 有甚麼入門貼士？','What are good first steps for the 3-3-3 stack?');
+add('劍玉大杯接球如何練習？','How can I practise big-cup catches in Kendama?');
+add('已試玩的運動','Sports tried');
 const missionEnglish = {
   tchoukball:['Pass ten times with a partner, then try five rebound catches.','Ask a teacher for a soft ball and frame; check the forbidden zone and safe distance.','Practise passing in pairs.','Take turns shooting at the frame and count successful catches.'],
   'kin-ball':['In a group of four, support and hit the ball five times each.','Check that the court has enough room for the giant ball.','Hold the ball together and practise calling team colours.','Hit gently so another group can catch it together.'],
@@ -100,6 +106,16 @@ function translateString(value) {
   const leading = value.match(/^\s*/)[0];
   const trailing = value.match(/\s*$/)[0];
   const core = value.slice(leading.length, value.length - trailing.length);
+  const guide = core.match(/^查看(.+)的運動介紹$/);
+  if (guide) {
+    const sport = sports.find(item => item.zh === guide[1]);
+    if (sport) return `${leading}View ${sport.en} sport guide${trailing}`;
+  }
+  const rating = core.match(/^(.+)入門參考評分$/);
+  if (rating) {
+    const sport = sports.find(item => item.zh === rating[1]);
+    if (sport) return `${leading}Beginner ratings for ${sport.en}${trailing}`;
+  }
   if (english.has(core)) return leading + english.get(core) + trailing;
   for (const [zh,en] of ordered) {
     if (zh.length > 1 && value.includes(zh)) value = value.split(zh).join(en);

@@ -196,3 +196,4 @@ componentMessage('streamlit:componentReady',{apiVersion:1});
 componentMessage('streamlit:setFrameHeight',{height:window.innerHeight});
 
 render();
+if(page==='forum')refreshSharedForum();

@@ -57,6 +57,21 @@ function focusPageTop(){
   $('#app').scrollTo({top:0,left:0,behavior:'instant'});
 }
 let hostRoute=null;
+function routeFromAddress(){
+  try {
+    const params=new URLSearchParams(window.top.location.search);
+    const requested=params.get('page');
+    if(!pages.some(([id])=>id===requested))return null;
+    const sport=requested==='introduction'&&sports.some(s=>s.id===params.get('sport'))?params.get('sport'):'';
+    return {page:requested,sport};
+  } catch (_) { return null; }
+}
+const openingRoute=routeFromAddress();
+if(openingRoute){
+  page=openingRoute.page;
+  if(openingRoute.sport)selected=sports.find(s=>s.id===openingRoute.sport);
+  hostRoute=`${page}|${openingRoute.sport}`;
+}
 function navTo(p,id){if(page==='emerging'&&p!=='emerging')resetSoloTimer();page=p;if(p==='forum')activeThread=null;if(p==='emerging'&&id)challengeSportId=id;if(id)selected=sports.find(s=>s.id===id)||selected;quizChoice=null;render();focusPageTop();const sport=p==='introduction'?selected.id:'';hostRoute=`${p}|${sport}`;componentMessage('streamlit:setComponentValue',{value:{action:'navigate',page:p,sport},dataType:'json'});if(p==='forum')setTimeout(refreshSharedForum,500)}
 function button(label,p,id,cls='btn-primary'){return `<button class="btn ${cls}" data-page="${p}" ${id?`data-sport="${id}"`:''}>${label}</button>`}
 function photo(src,alt,caption,cls=''){return `<figure class="photo ${cls}"><img src="${src}" alt="${esc(alt)}" loading="${cls==='sport-hero-photo'?'eager':'lazy'}"><figcaption>${caption}</figcaption></figure>`}
@@ -81,9 +96,10 @@ function assistant(){const box=$('#assistant');if(assistantDismissed){box.innerH
 function render(){renderNav();$('#main').innerHTML=page==='home'?home()+newSportsShowcase()+progressBanner()+forumTeaser():page==='explore'?explore():page==='introduction'?`<section class="page-hero">${article(selected)}</section>`:page==='emerging'?emerging():page==='started'?started():page==='forum'?forum():about();assistant();if(page==='emerging')showBest()}
 window.addEventListener('message',event=>{
  if(event.source!==window.parent||event.origin!==window.location.origin||event.data?.type!=='streamlit:render')return;
- const args=event.data.args||{},p=args.initial_page;
+ const args=event.data.args||{},addressRoute=routeFromAddress(),p=addressRoute?.page||args.initial_page;
  if(!pages.some(([id])=>id===p))return;
- const sport=p==='introduction'&&sports.some(s=>s.id===args.initial_sport)?args.initial_sport:'';
+ const requestedSport=addressRoute?.sport||args.initial_sport;
+ const sport=p==='introduction'&&sports.some(s=>s.id===requestedSport)?requestedSport:'';
  const route=`${p}|${sport}`;
  if(route===hostRoute)return;
  hostRoute=route;
