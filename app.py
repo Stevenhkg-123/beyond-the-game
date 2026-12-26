@@ -4,6 +4,7 @@ import os
 import json
 from urllib import request as urlrequest
 from urllib import error as urlerror
+from urllib import parse as urlparse
 from pathlib import Path
 
 import streamlit as st
@@ -47,11 +48,12 @@ def send_contact(payload):
     recipient = contact_value("BTG_CONTACT_EMAIL")
     if not recipient:
         return {"id": request_id, "error": "留言暫時未能送出，請稍後再試。"}
-    body = json.dumps({"name": name, "message": message,
-                       "_subject": "Beyond the Game 網站新留言", "_captcha": "false"}).encode("utf-8")
+    body = urlparse.urlencode({"name": name, "message": message,
+                               "_subject": "Beyond the Game 網站新留言"}).encode("utf-8")
     outgoing = urlrequest.Request(
         "https://formsubmit.co/ajax/" + recipient,
-        data=body, headers={"Content-Type": "application/json", "Accept": "application/json"},
+        data=body, headers={"Content-Type": "application/x-www-form-urlencoded",
+                            "Accept": "application/json"},
         method="POST")
     try:
         with urlrequest.urlopen(outgoing, timeout=12) as response:
