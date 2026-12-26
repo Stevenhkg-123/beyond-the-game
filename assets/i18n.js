@@ -167,36 +167,37 @@ setToggleLabel();
 translatePage();
 
 let pendingContact = null;
-function sendContact(form) {
+async function sendContact(form) {
   if (pendingContact) return;
   const data = new FormData(form);
   if (data.get('website')) return;
   const submit = form.querySelector('[type="submit"]');
   const status = document.getElementById('contactResult');
-  const id = forumToken();
   submit.disabled = true;
   status.textContent = language === 'en' ? 'Sending…' : '正在送出…';
-  const timer = setTimeout(() => {
-    if (!pendingContact || pendingContact.id !== id) return;
+  pendingContact = form;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let sent = false;
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/f70632b45f2a2c4a51b189814445613a', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({name: String(data.get('name')).trim(), message: String(data.get('message')).trim(), _subject: 'Beyond the Game 網站新留言'}),
+      signal: controller.signal
+    });
+    const result = await response.json();
+    sent = response.ok && (result.success === true || result.success === 'true');
+  } catch (_) {
+    sent = false;
+  } finally {
+    clearTimeout(timeout);
     pendingContact = null;
     submit.disabled = false;
-    status.setAttribute('role','alert');
-    status.textContent = language === 'en' ? 'The message could not be sent. Please try again later.' : '留言未能送出，請稍後再試。';
-  }, 16000);
-  pendingContact = {id,form,submit,timer};
-  componentMessage('streamlit:setComponentValue', {value:{action:'contact',id,name:String(data.get('name')).trim(),message:String(data.get('message')).trim()},dataType:'json'});
-}
-window.addEventListener('message', event => {
-  if (event.source !== window.parent || event.origin !== window.location.origin || event.data?.type !== 'streamlit:render') return;
-  const response = event.data.args?.forum_response;
-  if (!pendingContact || response?.id !== pendingContact.id) return;
-  const {form,submit,timer} = pendingContact;
-  clearTimeout(timer); pendingContact = null; submit.disabled = false;
-  const status = document.getElementById('contactResult');
-  if (!status) return;
-  status.setAttribute('role', response.sent ? 'status' : 'alert');
-  status.textContent = response.sent
+  }
+  status.setAttribute('role', sent ? 'status' : 'alert');
+  status.textContent = sent
     ? (language === 'en' ? 'Message sent. Thank you for your feedback!' : '留言已送出，謝謝你的建議！')
-    : (language === 'en' ? 'The message could not be sent. Please try again later.' : response.error || '留言未能送出，請稍後再試。');
-  if (response.sent && form.isConnected) form.reset();
-});
+    : (language === 'en' ? 'The message could not be sent. Please try again later.' : '留言未能送出，請稍後再試。');
+  if (sent && form.isConnected) form.reset();
+}
