@@ -57,6 +57,17 @@ function focusPageTop(){
   $('#app').scrollTo({top:0,left:0,behavior:'instant'});
 }
 let hostRoute=null;
+function hideStreamlitManageButton(){
+  try {
+    const topDocument=window.top.document;
+    if(topDocument.getElementById('btg-hide-manage-app'))return;
+    const style=topDocument.createElement('style');
+    style.id='btg-hide-manage-app';
+    style.textContent='[data-testid="manage-app-button"]{display:none!important}';
+    topDocument.head.appendChild(style);
+  } catch (_) { /* The site also works when embedded on another domain. */ }
+}
+hideStreamlitManageButton();
 function routeFromAddress(){
   try {
     const params=new URLSearchParams(window.top.location.search);
